@@ -7,41 +7,54 @@
 <style>
   :root{
     --bg:#0f1115; --card:#181b22; --line:#272b34;
-    --text:#eef1f6; --muted:#8b93a7; --accent:#4f8cff;
+    --text:#eef1f6; --muted:#8b93a7; --accent:#4f8cff; --late:#ff5c5c;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;
     background:var(--bg); color:var(--text);
-    min-height:100vh; display:flex; justify-content:center;
-    padding:24px 16px;
+    min-height:100vh; display:flex; justify-content:center; padding:24px 16px;
   }
   .app{width:100%; max-width:460px;}
   h1{font-size:26px; font-weight:700; margin-bottom:4px;}
-  .sub{color:var(--muted); font-size:14px; margin-bottom:20px;}
-  .add{display:flex; gap:8px; margin-bottom:16px;}
-  .add input{
-    flex:1; padding:14px; border-radius:12px; border:1px solid var(--line);
-    background:var(--card); color:var(--text); font-size:16px; outline:none;
+  .sub{color:var(--muted); font-size:14px; margin-bottom:18px;}
+
+  form{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:16px;}
+  .row1{display:flex; gap:8px;}
+  .row1 input[type=text]{
+    flex:1; padding:12px; border-radius:10px; border:1px solid var(--line);
+    background:#12151b; color:var(--text); font-size:16px; outline:none;
   }
-  .add input:focus{border-color:var(--accent);}
-  .add button{
-    padding:0 20px; border-radius:12px; border:0; background:var(--accent);
+  .row1 input[type=text]:focus{border-color:var(--accent);}
+  .row1 button{
+    padding:0 20px; border-radius:10px; border:0; background:var(--accent);
     color:#fff; font-size:22px; font-weight:600; cursor:pointer;
   }
-  .add button:active{transform:scale(.96);}
+  .row1 button:active{transform:scale(.96);}
+  .row2{display:flex; align-items:center; gap:8px; margin-top:10px;}
+  .row2 label{color:var(--muted); font-size:13px;}
+  .row2 input[type=time]{
+    flex:1; padding:9px 12px; border-radius:10px; border:1px solid var(--line);
+    background:#12151b; color:var(--text); font-size:15px; outline:none;
+    font-family:inherit;
+  }
+  .row2 input[type=time]:focus{border-color:var(--accent);}
+  .clear{border:0; background:transparent; color:var(--muted); font-size:18px; cursor:pointer; padding:0 6px;}
+
   .filters{display:flex; gap:8px; margin-bottom:14px;}
   .filters button{
     flex:1; padding:9px; border-radius:10px; border:1px solid var(--line);
     background:transparent; color:var(--muted); font-size:14px; cursor:pointer;
   }
   .filters button.on{background:var(--card); color:var(--text); border-color:var(--accent);}
+
   ul{list-style:none;}
   li{
     display:flex; align-items:center; gap:12px;
     background:var(--card); border:1px solid var(--line);
     border-radius:12px; padding:14px; margin-bottom:8px;
   }
+  li.late{border-color:rgba(255,92,92,.55); background:rgba(255,92,92,.07);}
   li.done .txt{text-decoration:line-through; color:var(--muted);}
   .check{
     width:24px; height:24px; border-radius:50%; border:2px solid var(--line);
@@ -49,24 +62,39 @@
     display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px;
   }
   li.done .check{background:var(--accent); border-color:var(--accent);}
-  .txt{flex:1; font-size:16px; word-break:break-word;}
+  .body{flex:1; min-width:0;}
+  .txt{font-size:16px; word-break:break-word;}
+  .when{
+    display:inline-flex; align-items:center; gap:5px; margin-top:5px;
+    font-size:12.5px; color:var(--muted); background:#12151b;
+    border:1px solid var(--line); border-radius:999px; padding:2px 9px;
+  }
+  li.late .when{color:var(--late); border-color:rgba(255,92,92,.45); background:rgba(255,92,92,.08);}
   .del{
     background:transparent; border:0; color:var(--muted);
     font-size:20px; cursor:pointer; padding:0 4px; line-height:1;
   }
-  .del:hover{color:#ff5c5c;}
+  .del:hover{color:var(--late);}
   .empty{color:var(--muted); text-align:center; padding:36px 0; font-size:15px;}
   .foot{color:var(--muted); font-size:13px; text-align:center; margin-top:18px;}
+  .foot b{color:var(--late); font-weight:600;}
 </style>
 </head>
 <body>
 <div class="app">
   <h1>مهامي اليومية</h1>
-  <p class="sub">اكتب المهمة واضغط +</p>
+  <p class="sub">اكتب المهمة، وحدّد وقت لو محتاج</p>
 
-  <form class="add" id="form">
-    <input id="input" type="text" placeholder="إيه اللي محتاج تعمله؟" autocomplete="off">
-    <button type="submit" aria-label="إضافة">+</button>
+  <form id="form">
+    <div class="row1">
+      <input id="input" type="text" placeholder="إيه اللي محتاج تعمله؟" autocomplete="off">
+      <button type="submit" aria-label="إضافة">+</button>
+    </div>
+    <div class="row2">
+      <label for="time">لازم تخلص الساعة</label>
+      <input id="time" type="time">
+      <button type="button" class="clear" id="clearTime" aria-label="مسح الوقت">×</button>
+    </div>
   </form>
 
   <div class="filters">
@@ -80,24 +108,50 @@
 </div>
 
 <script>
-// ====== 1) المخزن: كل المهام في array ======
+// ====== 1) المخزن: كل المهام في array، وكل مهمة فيها وقت اختياري ======
 let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
 let filter = 'all';
 
-// ====== 2) عناصر الصفحة ======
 const list  = document.getElementById('list');
 const input = document.getElementById('input');
+const timeIn= document.getElementById('time');
 const form  = document.getElementById('form');
 const foot  = document.getElementById('foot');
+const clearBtn = document.getElementById('clearTime');
 
-// ====== 3) الحفظ في المتصفح ======
-function save() {
-  localStorage.setItem('tasks', JSON.stringify(tasks));
+// ====== 2) الحفظ في المتصفح ======
+function save(){ localStorage.setItem('tasks', JSON.stringify(tasks)); }
+
+// ====== 3) هل الوقت عدّى؟ ======
+function isLate(t){
+  if (!t.due || t.done) return false;
+  return Date.now() > t.due;
 }
 
-// ====== 4) الرسم على الشاشة ======
-function render() {
-  // نفلتر حسب الزرار المختار
+// ====== 3b) تحويل الوقت المختار لميعاد كامل ======
+// لو الوقت عدّى النهاردة، يبقى المقصود بكرة
+function toStamp(hhmm){
+  const [h, m] = hhmm.split(':').map(Number);
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+  if (d.getTime() <= now.getTime()) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+
+// ====== 4) تنسيق الوقت للعرض ======
+function pretty(stamp){
+  const d = new Date(stamp);
+  const now = new Date();
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const isTomorrow = d.getFullYear() === tomorrow.getFullYear()
+    && d.getMonth() === tomorrow.getMonth()
+    && d.getDate() === tomorrow.getDate();
+  const time = d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+  return (isTomorrow ? 'بكرة · ' : '') + time;
+}
+
+// ====== 5) الرسم على الشاشة ======
+function render(){
   const shown = tasks.filter(t =>
     filter === 'all'    ? true :
     filter === 'active' ? !t.done :
@@ -106,63 +160,77 @@ function render() {
 
   list.innerHTML = '';
 
-  if (shown.length === 0) {
+  if (shown.length === 0){
     list.innerHTML = '<p class="empty">مفيش حاجة هنا 👌</p>';
   }
 
   shown.forEach(t => {
     const li = document.createElement('li');
     if (t.done) li.className = 'done';
+    if (isLate(t)) li.classList.add('late');
 
     const check = document.createElement('button');
     check.className = 'check';
     check.textContent = t.done ? '✓' : '';
     check.onclick = () => toggle(t.id);
 
+    const body = document.createElement('div');
+    body.className = 'body';
+
     const span = document.createElement('span');
     span.className = 'txt';
     span.textContent = t.text;
+    body.appendChild(span);
+
+    if (t.due){
+      const when = document.createElement('span');
+      when.className = 'when';
+      when.textContent = (isLate(t) ? 'متأخرة · ' : '') + pretty(t.due);
+      body.appendChild(when);
+    }
 
     const del = document.createElement('button');
     del.className = 'del';
     del.textContent = '×';
     del.onclick = () => remove(t.id);
 
-    li.append(check, span, del);
+    li.append(check, body, del);
     list.appendChild(li);
   });
 
   const left = tasks.filter(t => !t.done).length;
-  foot.textContent = tasks.length === 0
+  const late = tasks.filter(isLate).length;
+  foot.innerHTML = tasks.length === 0
     ? ''
-    : `فاضل ${left} من ${tasks.length}`;
+    : `فاضل ${left} من ${tasks.length}` + (late ? ` · <b>${late} متأخرة</b>` : '');
 }
 
-// ====== 5) الإضافة ======
+// ====== 6) الإضافة ======
 form.onsubmit = e => {
   e.preventDefault();
   const text = input.value.trim();
   if (!text) return;
-  tasks.push({ id: Date.now(), text: text, done: false });
+  tasks.push({ id: Date.now(), text: text, done: false, due: timeIn.value ? toStamp(timeIn.value) : null });
   input.value = '';
+  timeIn.value = '';
   save();
   render();
 };
 
-// ====== 6) الشطب والتشطيب ======
-function toggle(id) {
+clearBtn.onclick = () => { timeIn.value = ''; };
+
+// ====== 7) الشطب والتشطيب ======
+function toggle(id){
   tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
-  save();
-  render();
+  save(); render();
 }
 
-function remove(id) {
+function remove(id){
   tasks = tasks.filter(t => t.id !== id);
-  save();
-  render();
+  save(); render();
 }
 
-// ====== 7) الفلترة ======
+// ====== 8) الفلترة ======
 document.querySelectorAll('.filters button').forEach(btn => {
   btn.onclick = () => {
     filter = btn.dataset.filter;
@@ -172,7 +240,10 @@ document.querySelectorAll('.filters button').forEach(btn => {
   };
 });
 
-// ====== 8) أول رسمة لما الصفحة تفتح ======
+// ====== 9) كل نص دقيقة نعيد الرسم، عشان المتأخرة تبان لوحدها ======
+setInterval(render, 30000);
+
+// ====== 10) أول رسمة ======
 render();
 </script>
 </body>
