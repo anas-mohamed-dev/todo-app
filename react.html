@@ -53,25 +53,25 @@ const { useState } = React;
 // ===== المكوّن الأساسي: كل حاجة بتحصل جواه =====
 function App() {
 
-  // useState = الذاكرة بتاعة المكوّن.
-  // tasks = القيمة الحالية، setTasks = الدالة اللي تغيّرها.
-  // لما setTasks تشتغل، React بيرسم المكوّن تاني لوحده.
   const [tasks, setTasks] = useState([]);
   const [text, setText] = useState("");
+  const [time, setTime] = useState("");   // جديد: وقت المهمة
 
   function addTask(e) {
     e.preventDefault();
     if (text.trim() === "") return;
 
-    // بنعمل array جديد فيه القديم + المهمة الجديدة.
-    // مش بنعدّل القديم، ده أهم درس في React.
-    setTasks([...tasks, { id: Date.now(), text: text }]);
+    setTasks([...tasks, {
+      id: Date.now(),
+      text: text,
+      time: time                          // جديد: بنخزّن الوقت مع المهمة
+    }]);
 
-    setText(""); // نفضّي الخانة
+    setText("");
+    setTime("");                          // جديد: نفضّي الوقت كمان
   }
 
   function deleteTask(id) {
-    // filter بيرجّع array جديد من غير المهمة دي
     setTasks(tasks.filter(t => t.id !== id));
   }
 
@@ -86,6 +86,12 @@ function App() {
           onChange={e => setText(e.target.value)}
           placeholder="إيه اللي محتاج تعمله؟"
         />
+        {/* جديد: خانة الوقت */}
+        <input
+          type="time"
+          value={time}
+          onChange={e => setTime(e.target.value)}
+        />
         <button type="submit">+</button>
       </form>
 
@@ -96,6 +102,7 @@ function App() {
           tasks.map(t => (
             <li key={t.id}>
               <span className="txt">{t.text}</span>
+              {t.time && <span className="when">{t.time}</span>}   {/* جديد */}
               <button className="del" onClick={() => deleteTask(t.id)}>×</button>
             </li>
           ))
